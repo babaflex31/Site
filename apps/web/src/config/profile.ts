@@ -11,6 +11,7 @@ export const profile = {
   realName: 'Bulut',
   bio: 'Selam, ben Bulut. Yazılım geliştiriyorum; Unity projeleri, oyunlar ve 3D tarafıyla da uğraşıyorum.',
   company: 'Flex Software',
+  companyDiscordInvite: 'https://discord.gg/cHkDwtVghD',
   school: 'Suat Terimer Anadolu Lisesi',
   discordUserId: '1161337097261686814',
   githubUsername: 'babaflex31',

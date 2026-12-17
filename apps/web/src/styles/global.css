@@ -423,3 +423,111 @@ img, video { display: block; max-width: 100%; }
   .video-bg { display: none; }
 }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+
+/* Discord-sourced cover art and the Flex Software community link */
+.cover-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  opacity: .62;
+}
+.cover::before {
+  z-index: 1;
+  pointer-events: none;
+}
+.cover::after {
+  z-index: 1;
+  inset: 0;
+  top: 0;
+  right: 0;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(12, 7, 10, .54), rgba(12, 7, 10, .10) 72%),
+              linear-gradient(0deg, rgba(12, 7, 10, .42), transparent 74%);
+}
+.cover-tag {
+  z-index: 2;
+}
+
+.flex-server {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 11px 13px;
+  border: 1px solid rgba(117, 130, 255, .22);
+  border-radius: 10px;
+  background: linear-gradient(100deg, rgba(88, 101, 242, .12), rgba(255, 255, 255, .025));
+  transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+.flex-server:hover {
+  transform: translateY(-1px);
+  border-color: rgba(140, 151, 255, .45);
+  background: linear-gradient(100deg, rgba(88, 101, 242, .18), rgba(255, 255, 255, .035));
+}
+.flex-server-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #5865f2;
+  color: white;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -.06em;
+}
+.flex-server-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+.flex-server-copy strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+}
+.flex-server-copy small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.flex-server-join {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: #b8bfff;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.flex-server-join span {
+  font-size: 13px;
+}
+[data-theme='light'] .flex-server {
+  background: linear-gradient(100deg, rgba(88, 101, 242, .09), rgba(0, 0, 0, .015));
+}
+@media (max-width: 420px) {
+  .flex-server {
+    gap: 9px;
+    padding: 10px;
+  }
+  .flex-server-icon {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+  .flex-server-join {
+    font-size: 9px;
+  }
+}
