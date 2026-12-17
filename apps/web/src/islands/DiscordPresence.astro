@@ -6,8 +6,7 @@ import { profile } from '../config/profile';
   <img
     id="discord-avatar"
     class="discord-avatar"
-    src={'https://api.lanyard.rest/' + profile.discordUserId + '.png'}
-    data-fallback-src={import.meta.env.BASE_URL + 'avatar.png'}
+    src={import.meta.env.BASE_URL + 'avatar.png'}
     alt=""
     width="48"
     height="48"
@@ -40,7 +39,6 @@ import { profile } from '../config/profile';
       username?: string;
       global_name?: string | null;
       avatar?: string | null;
-      banner?: string | null;
     };
     activities?: LanyardActivity[];
     spotify?: {
@@ -51,22 +49,13 @@ import { profile } from '../config/profile';
     } | null;
   }
 
-  interface DiscordProfileSnapshot {
-    userId?: string;
-    bannerHash?: string | null;
-    bannerColor?: string | null;
-  }
-
   const root = document.getElementById('discord-presence');
   const userId = root?.getAttribute('data-user-id') ?? '';
   const avatar = document.getElementById('discord-avatar') as HTMLImageElement | null;
-  const profileAvatar = document.getElementById('profile-avatar') as HTMLImageElement | null;
   const name = document.getElementById('discord-name');
   const status = document.getElementById('discord-status');
   const activity = document.getElementById('discord-activity');
   const spotifyArt = document.getElementById('spotify-art') as HTMLImageElement | null;
-  const cover = document.getElementById('discord-banner') as HTMLElement | null;
-  const bannerImage = document.getElementById('discord-banner-image') as HTMLImageElement | null;
 
   const statusLabels: Record<string, string> = {
     online: 'ÇEVRİMİÇİ',
@@ -74,55 +63,6 @@ import { profile } from '../config/profile';
     dnd: 'RAHATSIZ ETME',
     offline: 'ÇEVRİMDIŞI',
   };
-
-  function useDiscordAvatar(user: NonNullable<LanyardPresence['discord_user']>) {
-    if (!user.id || !user.avatar) return;
-    const extension = user.avatar.startsWith('a_') ? 'gif' : 'png';
-    const url = 'https://cdn.discordapp.com/avatars/' +
-      encodeURIComponent(user.id) + '/' + encodeURIComponent(user.avatar) +
-      '.' + extension + '?size=256';
-
-    for (const image of [avatar, profileAvatar]) {
-      if (image) image.src = url;
-    }
-  }
-
-  function useDiscordBanner(hash: string | null | undefined, color?: string | null) {
-    if (cover && color && /^#?[0-9a-fA-F]{6}$/.test(color)) {
-      cover.style.backgroundColor = color.startsWith('#') ? color : '#' + color;
-    }
-
-    if (!bannerImage || !userId || !hash || !/^[a-zA-Z0-9_-]{8,128}$/.test(hash)) return;
-
-    const extension = hash.startsWith('a_') ? 'gif' : 'png';
-    const url = 'https://cdn.discordapp.com/banners/' +
-      encodeURIComponent(userId) + '/' + encodeURIComponent(hash) +
-      '.' + extension + '?size=1024';
-
-    bannerImage.onload = () => {
-      bannerImage.hidden = false;
-    };
-    bannerImage.onerror = () => {
-      bannerImage.hidden = true;
-    };
-    bannerImage.src = url;
-  }
-
-  async function loadDiscordBanner() {
-    const profileUrl = cover?.getAttribute('data-profile-url');
-    if (!profileUrl) return;
-
-    try {
-      const response = await fetch(profileUrl, { cache: 'no-store' });
-      if (!response.ok) return;
-
-      const snapshot = await response.json() as DiscordProfileSnapshot;
-      if (snapshot.userId !== userId) return;
-      useDiscordBanner(snapshot.bannerHash, snapshot.bannerColor);
-    } catch {
-      // Profile banner is decorative; the normal cover remains if the metadata is unavailable.
-    }
-  }
 
   function updatePresence(data: LanyardPresence) {
     const user = data.discord_user;
@@ -135,10 +75,12 @@ import { profile } from '../config/profile';
     }
 
     if (name) name.textContent = user.global_name || user.username || 'Discord kullanıcısı';
-    useDiscordAvatar(user);
 
-    // Some Discord user payloads may include a banner hash; use it when present.
-    if (user.banner) useDiscordBanner(user.banner);
+    if (avatar && user.id && user.avatar) {
+      const ext = user.avatar.startsWith('a_') ? 'gif' : 'png';
+      avatar.src = 'https://cdn.discordapp.com/avatars/' +
+        encodeURIComponent(user.id) + '/' + encodeURIComponent(user.avatar) + '.' + ext + '?size=128';
+    }
 
     const spotify = data.spotify;
     const activities = data.activities || [];
@@ -163,16 +105,6 @@ import { profile } from '../config/profile';
     }
 
     if (activity) activity.textContent = line;
-  }
-
-  // Local fallbacks keep the page usable if Discord/Lanyard media is unavailable.
-  for (const image of [avatar, profileAvatar]) {
-    image?.addEventListener('error', () => {
-      const fallback = image.dataset.fallbackSrc;
-      if (fallback && image.src !== new URL(fallback, window.location.href).href) {
-        image.src = fallback;
-      }
-    });
   }
 
   if (!userId) {
@@ -220,6 +152,7 @@ import { profile } from '../config/profile';
             }
           }, interval);
 
+          // Lanyard's single-user subscription returns a presence object in INIT_STATE.
           socket?.send(JSON.stringify({ op: 2, d: { subscribe_to_id: userId } }));
           return;
         }
@@ -252,7 +185,6 @@ import { profile } from '../config/profile';
       socket.addEventListener('error', () => socket?.close());
     };
 
-    void loadDiscordBanner();
     void initialFetch();
     connect();
 

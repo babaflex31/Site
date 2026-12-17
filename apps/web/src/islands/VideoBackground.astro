@@ -9,7 +9,7 @@
     muted
     loop
     playsinline
-    preload="metadata"
+    preload="auto"
   >
     <source src={import.meta.env.BASE_URL + 'bg.mp4'} type="video/mp4" />
   </video>
@@ -20,7 +20,7 @@
   const video = document.getElementById('bg-video') as HTMLVideoElement | null;
 
   if (video) {
-    // Keep autoplay silent. Sound is enabled only after an explicit user action.
+    // Autoplay remains muted until the visitor explicitly enables audio.
     video.muted = true;
     video.volume = 0.35;
 
@@ -30,7 +30,7 @@
         video.pause();
       } else {
         video.play().catch(() => {
-          // The page remains usable with the static overlay if autoplay is blocked.
+          // Browsers may block autoplay; the poster/background remains visible.
         });
       }
     };
