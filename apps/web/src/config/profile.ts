@@ -7,23 +7,18 @@ export interface ProfileSocial {
 }
 
 export const profile = {
-  name: 'BABAFLEX',
+  name: 'Babaflex',
   realName: 'Bulut',
-  headline: 'Building software, tools and interactive experiences.',
+  bio: 'Selam, ben Bulut. Yazılım geliştiriyorum; Unity projeleri, oyunlar ve 3D tarafıyla da uğraşıyorum.',
   company: 'Flex Software',
   school: 'Suat Terimer Anadolu Lisesi',
-  discordUserId: '', // Add your numeric Discord user ID to enable live presence.
+  discordUserId: '1161337097261686814',
   githubUsername: 'babaflex31',
-  roles: [
-    'Producer',
-    'Full-Stack Developer',
-    'Unity Game Developer',
-    'Reverse Engineer',
-    '3D Artist',
-  ],
+  roles: ['Producer', 'Full-Stack Developer', 'Unity Game Developer', 'Reverse Engineer', '3D Artist'],
   skills: ['C', 'C++', 'C#', 'Java', 'JavaScript', 'TypeScript', 'Python', 'Lua'],
   socials: [
     { id: 'github', label: 'GitHub', href: 'https://github.com/babaflex31', short: 'GH', accent: '#f0f0f0' },
+    { id: 'discord', label: 'Discord', href: 'https://discord.com/users/1161337097261686814', short: 'DC', accent: '#8b9cff' },
     { id: 'kick', label: 'Kick', href: 'https://kick.com/babaflex31', short: 'K', accent: '#53fc18' },
     { id: 'x', label: 'X', href: 'https://x.com/BulutBabaflex', short: 'X', accent: '#f0f0f0' },
     { id: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@Babaflex-u5q', short: 'YT', accent: '#ff5252' },

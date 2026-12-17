@@ -7,8 +7,8 @@ export interface Props {
 }
 
 const {
-  title = 'Babaflex — Developer & Creator',
-  description = 'Bulut (Babaflex) — Flex Software owner, full-stack developer, Unity game developer, reverse engineer and 3D artist.',
+  title = 'Babaflex — Bulut',
+  description = 'Bulut (Babaflex). Flex Software owner, full-stack developer, Unity game developer, reverse engineer and 3D artist.',
 } = Astro.props;
 
 const pageUrl = 'https://babaflex31.github.io/Site/';
@@ -21,7 +21,7 @@ const previewImage = new URL('og-card.svg', pageUrl).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#0b090b" />
     <meta name="color-scheme" content="dark light" />
     <meta name="robots" content="index, follow" />
     <meta
@@ -29,7 +29,6 @@ const previewImage = new URL('og-card.svg', pageUrl).href;
       content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://cdn.discordapp.com https://i.scdn.co; media-src 'self'; connect-src 'self' https://api.github.com https://api.lanyard.rest wss://api.lanyard.rest"
     />
     <link rel="canonical" href={pageUrl} />
-
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:site_name" content="Babaflex" />
@@ -43,22 +42,19 @@ const previewImage = new URL('og-card.svg', pageUrl).href;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={previewImage} />
-
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href={import.meta.env.BASE_URL + 'favicon.svg'} />
     <link rel="manifest" href={import.meta.env.BASE_URL + 'site.webmanifest'} />
-
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-
     <script is:inline>
       try {
-        const saved = localStorage.getItem('theme');
-        document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme =
+          localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
       } catch {
         document.documentElement.dataset.theme = 'dark';
       }
