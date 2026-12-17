@@ -20,7 +20,12 @@ import { profile } from '../config/profile';
 
   <main class="page">
     <section class="profile">
-      <div class="cover">
+      <div
+        class="cover"
+        id="discord-banner"
+        data-profile-url={import.meta.env.BASE_URL + 'discord-profile.json'}
+      >
+        <img id="discord-banner-image" class="cover-image" alt="" aria-hidden="true" hidden />
         <span class="cover-tag">STAL <span>·</span> FLEX SOFTWARE</span>
       </div>
 
@@ -28,9 +33,11 @@ import { profile } from '../config/profile';
         <div class="identity">
           <div class="avatar-frame">
             <img
+              id="profile-avatar"
               class="avatar"
-              src={import.meta.env.BASE_URL + 'avatar.png'}
-              alt="Babaflex"
+              src={'https://api.lanyard.rest/' + profile.discordUserId + '.png'}
+              data-fallback-src={import.meta.env.BASE_URL + 'avatar.png'}
+              alt="Babaflex Discord profil fotoğrafı"
               width="112"
               height="112"
               fetchpriority="high"
@@ -58,6 +65,22 @@ import { profile } from '../config/profile';
         </div>
 
         <SocialLinks />
+
+        <a
+          class="flex-server"
+          href={profile.companyDiscordInvite}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Flex Software resmî Discord sunucusuna katıl"
+        >
+          <span class="flex-server-icon" aria-hidden="true">F</span>
+          <span class="flex-server-copy">
+            <strong>Flex Software</strong>
+            <small>Resmî Discord sunucusu</small>
+          </span>
+          <span class="flex-server-join">Sunucuya katıl <span aria-hidden="true">↗</span></span>
+        </a>
+
         <DiscordPresence />
 
         <div class="languages">

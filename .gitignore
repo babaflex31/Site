@@ -8,3 +8,4 @@ dist/
 .env
 .env.local
 .env.production
+apps/web/public/discord-profile.json
