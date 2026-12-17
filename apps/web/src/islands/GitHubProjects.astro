@@ -1,0 +1,132 @@
+---
+---
+
+<div class="project-grid" id="github-project-grid" aria-live="polite">
+  <div class="project-loading">
+    <span class="loading-line"></span>
+    <span class="loading-line loading-line--short"></span>
+    <span class="loading-caption">FETCHING PUBLIC REPOSITORIES…</span>
+  </div>
+  <div class="project-loading">
+    <span class="loading-line"></span>
+    <span class="loading-line loading-line--short"></span>
+    <span class="loading-caption">SYNCING WITH GITHUB…</span>
+  </div>
+</div>
+
+<script>
+  interface PublicRepo {
+    name: string;
+    description: string | null;
+    html_url: string;
+    language: string | null;
+    stargazers_count: number;
+    updated_at: string;
+    fork: boolean;
+    archived: boolean;
+    size: number;
+  }
+
+  const grid = document.getElementById('github-project-grid');
+  const cacheKey = 'babaflex-public-repos-v1';
+  const cacheTtl = 60 * 60 * 1000;
+
+  const createElement = (tag: string, className: string, value?: string) => {
+    const element = document.createElement(tag);
+    element.className = className;
+    if (value) element.textContent = value;
+    return element;
+  };
+
+  const renderRepos = (repos: PublicRepo[]) => {
+    if (!grid) return;
+    grid.replaceChildren();
+
+    const selected = repos
+      .filter((repo) => !repo.fork && !repo.archived && repo.size > 0 && repo.name !== 'Site')
+      .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
+      .slice(0, 4);
+
+    if (!selected.length) {
+      const empty = createElement('p', 'project-empty', 'No public projects to display right now.');
+      const link = createElement('a', 'project-empty__link', 'Browse all repositories ↗') as HTMLAnchorElement;
+      link.href = 'https://github.com/babaflex31?tab=repositories';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      grid.append(empty, link);
+      return;
+    }
+
+    for (const repo of selected) {
+      const card = createElement('a', 'project-card') as HTMLAnchorElement;
+      card.href = repo.html_url;
+      card.target = '_blank';
+      card.rel = 'noopener noreferrer';
+
+      const top = createElement('div', 'project-card__top');
+      top.append(
+        createElement('span', 'project-card__type', 'PUBLIC REPOSITORY'),
+        createElement('span', 'project-card__arrow', '↗')
+      );
+
+      const title = createElement('h3', 'project-card__title', repo.name);
+      const description = createElement(
+        'p',
+        'project-card__description',
+        repo.description || 'Explore the source code on GitHub.'
+      );
+
+      const footer = createElement('div', 'project-card__footer');
+      if (repo.language) footer.append(createElement('span', 'project-language', repo.language));
+      footer.append(createElement('span', 'project-stars', '★ ' + repo.stargazers_count));
+
+      card.append(top, title, description, footer);
+      grid.append(card);
+    }
+  };
+
+  const loadRepos = async () => {
+    if (!grid) return;
+
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached) as { savedAt: number; repos: PublicRepo[] };
+        if (Date.now() - parsed.savedAt < cacheTtl && Array.isArray(parsed.repos)) {
+          renderRepos(parsed.repos);
+          return;
+        }
+      }
+    } catch {
+      // Ignore invalid or unavailable session storage.
+    }
+
+    try {
+      const response = await fetch(
+        'https://api.github.com/users/babaflex31/repos?type=owner&sort=updated&per_page=50',
+        { headers: { Accept: 'application/vnd.github+json' } }
+      );
+      if (!response.ok) throw new Error('GitHub API request failed');
+
+      const repos = await response.json() as PublicRepo[];
+      if (!Array.isArray(repos)) throw new Error('Unexpected GitHub response');
+
+      renderRepos(repos);
+      try {
+        sessionStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), repos }));
+      } catch {
+        // Rendering works even when storage is unavailable.
+      }
+    } catch {
+      grid.replaceChildren();
+      const message = createElement('p', 'project-empty', 'GitHub projects are temporarily unavailable.');
+      const link = createElement('a', 'project-empty__link', 'Open GitHub profile ↗') as HTMLAnchorElement;
+      link.href = 'https://github.com/babaflex31?tab=repositories';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      grid.append(message, link);
+    }
+  };
+
+  void loadRepos();
+</script>

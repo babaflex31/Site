@@ -2,71 +2,162 @@
 import Base from '../layouts/Base.astro';
 import VideoBackground from '../islands/VideoBackground.astro';
 import SocialLinks from '../islands/SocialLinks.astro';
-import Analytics from '../islands/Analytics.astro';
 import ThemeToggle from '../islands/ThemeToggle.astro';
 import AudioControl from '../islands/AudioControl.astro';
+import DiscordPresence from '../islands/DiscordPresence.astro';
+import GitHubProjects from '../islands/GitHubProjects.astro';
+import { profile } from '../config/profile';
 ---
 
-<Base title="Babaflex — Developer" description="C++, C#, Python, Lua developer. Personal landing page.">
+<Base
+  title="Babaflex — Developer & Creator"
+  description="Bulut (Babaflex). Flex Software owner, full-stack developer, Unity game developer, reverse engineer and 3D artist."
+>
+  <VideoBackground />
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="noise-overlay" aria-hidden="true"></div>
 
-  <!-- Theme toggle (hydrates on load) -->
   <ThemeToggle />
-
-  <!-- Audio controls (hydrates on load) -->
   <AudioControl />
 
-  <!-- Video background island (hydrates when idle) -->
-  <VideoBackground />
+  <main class="site-shell">
+    <header class="site-header">
+      <a class="wordmark" href="#top" aria-label="Babaflex ana sayfa">B<span>.</span></a>
+      <div class="header-caption">
+        <span class="header-caption__dot"></span>
+        PERSONAL SPACE <span class="header-caption__slash">/</span> 2026
+      </div>
+      <a class="header-github" href="https://github.com/babaflex31" target="_blank" rel="noopener noreferrer">
+        GITHUB <span aria-hidden="true">↗</span>
+      </a>
+    </header>
 
-  <main class="landing-container">
+    <div class="content-stack" id="top">
+      <section class="profile-card reveal" aria-labelledby="profile-title">
+        <div class="profile-cover">
+          <div class="cover-lines" aria-hidden="true"></div>
+          <div class="cover-orbit cover-orbit--one" aria-hidden="true"></div>
+          <div class="cover-orbit cover-orbit--two" aria-hidden="true"></div>
+          <span class="cover-label">INDEPENDENT DEVELOPER <span>·</span> CREATIVE TECHNOLOGIST</span>
+          <span class="cover-index">01 / PROFILE</span>
+        </div>
 
-    <!-- Profile -->
-    <section class="profile-section">
-      <img
-        class="avatar animate-in animate-in--d1"
-        src={`${import.meta.env.BASE_URL}avatar.png`}
-        alt="bulut avatar"
-        width="128"
-        height="128"
-        loading="eager"
-        decoding="async"
-      />
-      <h1 class="profile-name animate-in animate-in--d2">Babaflex</h1>
-      <p class="profile-real-name animate-in animate-in--d2">Bulut</p>
-      <p class="profile-tagline animate-in animate-in--d2">
-        Developer · C++ / C# / Python / Lua
-      </p>
-    </section>
+        <div class="profile-content">
+          <div class="identity-row">
+            <div class="avatar-wrap">
+              <img
+                class="profile-avatar"
+                src={import.meta.env.BASE_URL + 'avatar.png'}
+                alt="Babaflex profil görseli"
+                width="116"
+                height="116"
+                loading="eager"
+                decoding="async"
+              />
+              <span class="avatar-ring" aria-hidden="true"></span>
+            </div>
 
-    <!-- Skills badges -->
-    <section class="skills-section animate-in animate-in--d3">
-      <span class="skill-badge skill-badge--cpp">
-        <span class="skill-badge__dot"></span>C++
-      </span>
-      <span class="skill-badge skill-badge--csharp">
-        <span class="skill-badge__dot"></span>C#
-      </span>
-      <span class="skill-badge skill-badge--python">
-        <span class="skill-badge__dot"></span>Python
-      </span>
-      <span class="skill-badge skill-badge--lua">
-        <span class="skill-badge__dot"></span>Lua
-      </span>
-      <span class="skill-badge skill-badge--ts">
-        <span class="skill-badge__dot"></span>TypeScript
-      </span>
-    </section>
+            <div class="identity-copy">
+              <p class="eyebrow">HELLO, I'M</p>
+              <h1 id="profile-title">{profile.name}<span class="name-period">.</span></h1>
+              <p class="real-name">{profile.realName} <span class="identity-separator">/</span> Developer</p>
+            </div>
 
-    <!-- Social links island (hydrates when visible) -->
-    <SocialLinks />
+            <div class="identity-stamp">
+              <span class="stamp-mark">✳</span>
+              <span>BUILDING<br />THINGS</span>
+            </div>
+          </div>
 
-    <!-- Footer -->
-    <footer class="footer animate-in animate-in--d8">
-      © 2026 Babaflex
-    </footer>
+          <p class="profile-intro">{profile.headline}</p>
 
+          <div class="role-list" aria-label="Uzmanlık alanları">
+            {profile.roles.map((role) => <span class="role-chip">{role}</span>)}
+          </div>
+
+          <div class="profile-facts">
+            <div class="profile-fact">
+              <span class="fact-icon" aria-hidden="true">⌘</span>
+              <span><strong>{profile.company}</strong><small>Owner</small></span>
+            </div>
+            <div class="profile-fact">
+              <span class="fact-icon" aria-hidden="true">↗</span>
+              <span><strong>STAL</strong><small>{profile.school}</small></span>
+            </div>
+          </div>
+
+          <div class="section-divider"><span>FIND ME AROUND THE WEB</span><i></i></div>
+          <SocialLinks />
+
+          <DiscordPresence />
+        </div>
+      </section>
+
+      <section class="lower-grid">
+        <section class="content-panel about-panel reveal" aria-labelledby="about-title">
+          <div class="panel-heading">
+            <span class="panel-index">02</span>
+            <div>
+              <p class="eyebrow">A LITTLE ABOUT ME</p>
+              <h2 id="about-title">Beyond the screen<span>.</span></h2>
+            </div>
+          </div>
+          <p class="about-copy">
+            I work across software development, game development and digital design.
+            From full-stack applications to interactive Unity experiences, I enjoy
+            turning ideas into useful, well-crafted products.
+          </p>
+          <div class="stack-label">LANGUAGES & TOOLS</div>
+          <div class="skill-cloud">
+            {profile.skills.map((skill) => <span class="skill-chip">{skill}</span>)}
+          </div>
+        </section>
+
+        <section class="content-panel projects-panel reveal" aria-labelledby="projects-title">
+          <div class="panel-heading panel-heading--compact">
+            <span class="panel-index">03</span>
+            <div>
+              <p class="eyebrow">THINGS I'VE BEEN WORKING ON</p>
+              <h2 id="projects-title">Selected work<span>.</span></h2>
+            </div>
+            <a class="panel-link" href="https://github.com/babaflex31?tab=repositories" target="_blank" rel="noopener noreferrer">
+              ALL REPOS ↗
+            </a>
+          </div>
+          <GitHubProjects />
+        </section>
+      </section>
+
+      <footer class="site-footer">
+        <span>© {new Date().getFullYear()} BABAFLEX</span>
+        <span>DESIGNED & BUILT WITH INTENTION</span>
+        <a href="#top">BACK TO TOP ↑</a>
+      </footer>
+    </div>
   </main>
 
-  <!-- Analytics island (hydrates when idle — non-blocking) -->
-  <Analytics />
+  <script>
+    const root = document.documentElement;
+    let pointerFrame = 0;
+
+    window.addEventListener('pointermove', (event) => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (pointerFrame) cancelAnimationFrame(pointerFrame);
+      pointerFrame = requestAnimationFrame(() => {
+        root.style.setProperty('--pointer-x', event.clientX + 'px');
+        root.style.setProperty('--pointer-y', event.clientY + 'px');
+      });
+    }, { passive: true });
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach((element) => revealObserver.observe(element));
+  </script>
 </Base>
