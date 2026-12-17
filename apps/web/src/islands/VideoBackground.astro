@@ -1,64 +1,48 @@
 ---
-/**
- * VideoBackground Island — handles autoplay, mute-first UX,
- * and Intersection Observer pause/resume for CPU savings.
- * client:idle → loads after initial hydration.
- */
 ---
 
-<div class="video-bg-wrapper">
+<div class="video-bg-wrapper" aria-hidden="true">
   <video
     id="bg-video"
     class="video-bg"
     autoplay
+    muted
     loop
     playsinline
-    preload="auto"
+    preload="metadata"
   >
-    <source src={`${import.meta.env.BASE_URL}bg.mp4`} type="video/mp4" />
+    <source src={import.meta.env.BASE_URL + 'bg.mp4'} type="video/mp4" />
   </video>
   <div class="video-overlay"></div>
 </div>
 
 <script>
-  const video = document.getElementById('bg-video') as HTMLVideoElement;
+  const video = document.getElementById('bg-video') as HTMLVideoElement | null;
 
-  // Browsers block autoplay with sound. 
-  // We start by trying to play, and unmute on first user click.
-  const handleFirstInteraction = () => {
-    video.muted = false;
-    video.volume = 0.5;
-    video.play().catch(() => {});
-    document.dispatchEvent(new CustomEvent('video:unmuted'));
-    document.removeEventListener('click', handleFirstInteraction);
-  };
-  document.addEventListener('click', handleFirstInteraction);
+  if (video) {
+    // Keep autoplay silent. Sound is enabled only after an explicit user action.
+    video.muted = true;
+    video.volume = 0.35;
 
-  // ── Listen for Audio Controls ───────────────────────────
-  document.addEventListener('audio:update', ((e: CustomEvent<{volume: number, muted: boolean}>) => {
-    video.volume = e.detail.volume;
-    video.muted = e.detail.muted;
-  }) as EventListener);
-
-  // Intersection Observer — pause when tab/page not visible
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (entry.isIntersecting) {
-        video.play().catch(() => {});
-      } else {
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncPlayback = () => {
+      if (document.hidden || motionPreference.matches) {
         video.pause();
+      } else {
+        video.play().catch(() => {
+          // The page remains usable with the static overlay if autoplay is blocked.
+        });
       }
-    },
-    { threshold: 0.1 }
-  );
-  observer.observe(video);
+    };
 
-  // Visibility API — pause on tab switch
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      video.pause();
-    } else {
-      video.play().catch(() => {});
-    }
-  });
+    document.addEventListener('audio:update', ((event: CustomEvent<{ volume: number; muted: boolean }>) => {
+      video.volume = Math.min(1, Math.max(0, event.detail.volume));
+      video.muted = event.detail.muted;
+      if (!video.muted) video.play().catch(() => {});
+    }) as EventListener);
+
+    document.addEventListener('visibilitychange', syncPlayback);
+    motionPreference.addEventListener?.('change', syncPlayback);
+    syncPlayback();
+  }
 </script>

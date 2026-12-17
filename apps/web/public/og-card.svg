@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#130d12"/>
+      <stop offset=".55" stop-color="#26131c"/>
+      <stop offset="1" stop-color="#09090b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="78%" cy="18%" r="70%">
+      <stop offset="0" stop-color="#e56d80" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#e56d80" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <g fill="none" stroke="#f4c4cd" stroke-opacity=".14">
+    <circle cx="965" cy="145" r="230"/>
+    <circle cx="965" cy="145" r="175"/>
+    <path d="M0 490 1200 170M0 550 1200 230M0 610 1200 290" stroke-opacity=".06"/>
+  </g>
+  <rect x="70" y="70" width="1060" height="490" rx="28" fill="#100e12" fill-opacity=".54" stroke="#fff" stroke-opacity=".16"/>
+  <text x="112" y="166" fill="#e56d80" font-family="monospace" font-size="19" letter-spacing="5">PERSONAL SPACE / 2026</text>
+  <text x="105" y="330" fill="#f4f1f2" font-family="Arial, sans-serif" font-size="112" font-weight="700" letter-spacing="-7">BABAFLEX<tspan fill="#e56d80">.</tspan></text>
+  <text x="116" y="397" fill="#c7bdc2" font-family="Arial, sans-serif" font-size="30">Bulut · Full-Stack Developer · Unity Game Developer</text>
+  <text x="116" y="485" fill="#92868d" font-family="monospace" font-size="18" letter-spacing="3">FLEX SOFTWARE — OWNER  /  STAL</text>
+  <circle cx="1080" cy="510" r="7" fill="#70d6a0"/>
+</svg>
