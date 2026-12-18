@@ -1110,7 +1110,7 @@ body { color: var(--text); background: transparent; }
   overflow: hidden;
   background: #111112;
 }
-.video-bg { width: 100%; height: 100%; object-fit: cover; opacity: .72; filter: saturate(.34) contrast(.9) brightness(.85); }
+.video-bg { width: 100%; height: 100%; object-fit: cover; opacity: .68; }
 .video-overlay { position: absolute; inset: 0; background: rgba(17, 17, 18, .34); }
 [data-theme='light'] .video-overlay { background: rgba(243, 241, 239, .70); }
 [data-theme='light'] .video-bg { opacity: .34; }
