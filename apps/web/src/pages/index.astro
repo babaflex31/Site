@@ -2,10 +2,12 @@
 import Base from '../layouts/Base.astro';
 import VideoBackground from '../islands/VideoBackground.astro';
 import SocialLinks from '../islands/SocialLinks.astro';
-import ThemeToggle from '../islands/ThemeToggle.astro';
 import AudioControl from '../islands/AudioControl.astro';
 import DiscordPresence from '../islands/DiscordPresence.astro';
 import GitHubProjects from '../islands/GitHubProjects.astro';
+import Skills from '../islands/Skills.astro';
+import TopBar from '../islands/TopBar.astro';
+import CommandPalette from '../islands/CommandPalette.astro';
 import { profile } from '../config/profile';
 ---
 
@@ -15,11 +17,12 @@ import { profile } from '../config/profile';
 >
   <VideoBackground />
   <div class="page-shade" aria-hidden="true"></div>
-  <ThemeToggle />
+  <TopBar />
   <AudioControl />
+  <CommandPalette />
 
-  <main class="page">
-    <section class="profile">
+  <main class="page" id="main-content">
+    <section class="profile" id="profil" aria-labelledby="profile-name">
       <div
         class="cover"
         id="discord-banner"
@@ -46,20 +49,30 @@ import { profile } from '../config/profile';
 
           <div class="identity-main">
             <div class="name-row">
-              <h1>{profile.name}</h1>
+              <h1 id="profile-name">{profile.name}</h1>
               <span class="verified-mark" title="Personal profile">✳</span>
             </div>
-            <p class="handle">@babaflex31 <span>·</span> {profile.realName}</p>
+            <p class="handle">@{profile.discordHandle} <span>·</span> {profile.realName}</p>
           </div>
+
+          <button
+            class="copy-chip"
+            type="button"
+            data-copy={profile.discordHandle}
+            data-copy-label="Kopyalandı"
+            aria-label="Discord kullanıcı adını kopyala"
+          >
+            <span class="copy-chip__text">Kullanıcıyı kopyala</span>
+          </button>
         </div>
 
-        <p class="bio">{profile.bio}</p>
+        <p class="bio" data-reveal>{profile.bio}</p>
 
-        <div class="badges" aria-label="Uzmanlık alanları">
+        <div class="badges" aria-label="Uzmanlık alanları" data-reveal>
           {profile.roles.map((role) => <span class="badge">{role}</span>)}
         </div>
 
-        <div class="details">
+        <div class="details" data-reveal>
           <span><b class="detail-dot detail-dot--red"></b>{profile.company} <i>Owner</i></span>
           <span><b class="detail-dot"></b>{profile.school}</span>
         </div>
@@ -72,6 +85,7 @@ import { profile } from '../config/profile';
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Flex Software resmî Discord sunucusuna katıl"
+          data-reveal
         >
           <span class="flex-server-icon" aria-hidden="true">
             <img
@@ -90,15 +104,12 @@ import { profile } from '../config/profile';
         </a>
 
         <DiscordPresence />
-
-        <div class="languages">
-          <span class="small-label">KULLANDIĞIM DİLLER</span>
-          <p>{profile.skills.join('  ·  ')}</p>
-        </div>
       </div>
     </section>
 
-    <section class="projects" aria-labelledby="projects-title">
+    <Skills />
+
+    <section class="projects" id="projeler" aria-labelledby="projects-title">
       <div class="section-heading">
         <div>
           <span class="small-label">GITHUB</span>
@@ -111,7 +122,8 @@ import { profile } from '../config/profile';
 
     <footer class="footer">
       <span>© {new Date().getFullYear()} Bulut</span>
-      <span>Bir şeyler üretmeye devam.</span>
+      <span class="footer__hint">Bir şeyler üretmeye devam.</span>
+      <button class="footer__top" type="button" data-scroll-top>Yukarı ↑</button>
     </footer>
   </main>
 </Base>

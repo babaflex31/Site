@@ -13,6 +13,25 @@ const {
 
 const pageUrl = 'https://babaflex31.github.io/Site/';
 const previewImage = new URL('og-card.svg', pageUrl).href;
+
+const personSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Bulut',
+  alternateName: 'Babaflex',
+  url: pageUrl,
+  jobTitle: 'Full-Stack Developer',
+  worksFor: { '@type': 'Organization', name: 'Flex Software' },
+  alumniOf: 'Suat Terimer Anadolu Lisesi',
+  description,
+  sameAs: [
+    'https://github.com/babaflex31',
+    'https://x.com/BulutBabaflex',
+    'https://www.youtube.com/@Babaflex-u5q',
+    'https://kick.com/babaflex31',
+    'https://steamcommunity.com/profiles/76561199765316465/',
+  ],
+});
 ---
 
 <!doctype html>
@@ -42,9 +61,13 @@ const previewImage = new URL('og-card.svg', pageUrl).href;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={previewImage} />
+    <meta name="author" content="Bulut" />
+    <meta property="og:image:alt" content="Babaflex — kişisel profil kartı" />
+    <meta name="twitter:image:alt" content="Babaflex — kişisel profil kartı" />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href={import.meta.env.BASE_URL + 'favicon.svg'} />
     <link rel="manifest" href={import.meta.env.BASE_URL + 'site.webmanifest'} />
+    <link rel="sitemap" href={import.meta.env.BASE_URL + 'sitemap.xml'} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -58,9 +81,13 @@ const previewImage = new URL('og-card.svg', pageUrl).href;
       } catch {
         document.documentElement.dataset.theme = 'dark';
       }
+      // Gates reveal-on-scroll styles so content is never hidden without JS.
+      document.documentElement.classList.add('js');
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">İçeriğe atla</a>
     <slot />
+    <script is:inline type="application/ld+json" set:html={personSchema} />
   </body>
 </html>

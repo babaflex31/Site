@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://babaflex31.github.io/Site/sitemap.xml

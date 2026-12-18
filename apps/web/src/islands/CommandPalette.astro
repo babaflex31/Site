@@ -1,0 +1,321 @@
+---
+import { profile } from '../config/profile';
+
+interface Command {
+  id: string;
+  group: string;
+  label: string;
+  hint: string;
+  keywords: string;
+  run: string;
+  value?: string;
+}
+
+const commands: Command[] = [
+  ...profile.nav.map((item) => ({
+    id: 'go-' + item.id,
+    group: 'Bölüme git',
+    label: item.label,
+    hint: 'Kaydır',
+    keywords: 'git go git goto git scroll ' + item.label,
+    run: 'scroll:' + item.id,
+  })),
+  {
+    id: 'toggle-theme',
+    group: 'Görünüm',
+    label: 'Tema değiştir',
+    hint: 'Koyu / Açık',
+    keywords: 'tema theme dark light görünüm mode',
+    run: 'theme',
+  },
+  {
+    id: 'copy-discord',
+    group: 'Kopyala',
+    label: 'Discord kullanıcısını kopyala',
+    hint: profile.discordHandle,
+    keywords: 'discord kopyala copy kullanıcı user',
+    run: 'copy',
+    value: profile.discordHandle,
+  },
+  {
+    id: 'copy-invite',
+    group: 'Kopyala',
+    label: 'Flex Software davetini kopyala',
+    hint: 'discord.gg',
+    keywords: 'flex davet invite discord kopyala copy sunucu server',
+    run: 'copy',
+    value: profile.companyDiscordInvite,
+  },
+  ...profile.socials.map((social) => ({
+    id: 'open-' + social.id,
+    group: 'Sosyal',
+    label: social.label + ' profilini aç',
+    hint: 'Yeni sekme',
+    keywords: 'aç open git ' + social.label + ' ' + social.id,
+    run: 'link:' + social.href,
+  })),
+  {
+    id: 'open-github-repos',
+    group: 'Sosyal',
+    label: 'GitHub depolarını aç',
+    hint: 'Yeni sekme',
+    keywords: 'github repo depolar repositories kod code',
+    run: 'link:https://github.com/babaflex31?tab=repositories',
+  },
+];
+---
+
+<div class="palette" id="command-palette" hidden>
+  <div class="palette__backdrop" data-palette-close></div>
+
+  <div
+    class="palette__panel"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Komut paleti"
+    aria-describedby="palette-hint"
+  >
+    <div class="palette__field">
+      <svg class="palette__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        id="palette-input"
+        class="palette__input"
+        type="text"
+        placeholder="Komut ara…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-controls="palette-results"
+        aria-describedby="palette-hint"
+      />
+      <kbd class="palette__esc">ESC</kbd>
+    </div>
+
+    <ul class="palette__results" id="palette-results" role="listbox" aria-label="Komut sonuçları"></ul>
+
+    <p class="palette__empty" id="palette-empty" hidden>Eşleşen komut yok.</p>
+
+    <footer class="palette__foot" id="palette-hint">
+      <span><kbd>↑</kbd><kbd>↓</kbd> gezin</span>
+      <span><kbd>↵</kbd> çalıştır</span>
+      <span><kbd>esc</kbd> kapat</span>
+    </footer>
+  </div>
+</div>
+
+<script>
+  interface Command {
+    id: string;
+    group: string;
+    label: string;
+    hint: string;
+    keywords: string;
+    run: string;
+    value?: string;
+  }
+
+  const root = document.getElementById('command-palette');
+  const input = document.getElementById('palette-input') as HTMLInputElement | null;
+  const list = document.getElementById('palette-results');
+  const empty = document.getElementById('palette-empty');
+  const panel = root?.querySelector('.palette__panel');
+
+  if (root && input && list) {
+    // Commands are embedded as JSON so the markup stays declarative and CSP-safe.
+    const commands: Command[] = JSON.parse(root.dataset.commands || '[]');
+    let matches: Command[] = [];
+    let active = 0;
+    let lastFocused: HTMLElement | null = null;
+
+    const normalise = (value: string) =>
+      value.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    const score = (command: Command, query: string) => {
+      const label = normalise(command.label);
+      const keywords = normalise(command.keywords + ' ' + command.group + ' ' + command.hint);
+      if (!query) return 1;
+      if (label.startsWith(query)) return 4;
+      if (label.includes(query)) return 3;
+      if (keywords.includes(query)) return 2;
+      return 0;
+    };
+
+    const render = () => {
+      const query = normalise(input.value.trim());
+      matches = commands
+        .map((command) => ({ command, rank: score(command, query) }))
+        .filter((entry) => entry.rank > 0)
+        .sort((a, b) => b.rank - a.rank)
+        .map((entry) => entry.command)
+        .slice(0, 9);
+
+      if (active >= matches.length) active = Math.max(0, matches.length - 1);
+
+      list.replaceChildren();
+      if (empty) empty.hidden = matches.length > 0;
+
+      let lastGroup = '';
+
+      matches.forEach((command, index) => {
+        if (command.group !== lastGroup) {
+          lastGroup = command.group;
+          const heading = document.createElement('li');
+          heading.className = 'palette__group';
+          heading.setAttribute('role', 'presentation');
+          heading.textContent = command.group;
+          list.append(heading);
+        }
+
+        const option = document.createElement('li');
+        option.className = 'palette__item';
+        option.setAttribute('role', 'option');
+        option.id = 'palette-option-' + command.id;
+        option.dataset.index = String(index);
+        option.setAttribute('aria-selected', String(index === active));
+        if (index === active) option.classList.add('is-active');
+
+        const label = document.createElement('span');
+        label.className = 'palette__label';
+        label.textContent = command.label;
+
+        const hint = document.createElement('span');
+        hint.className = 'palette__hint';
+        hint.textContent = command.hint;
+
+        option.append(label, hint);
+        option.addEventListener('pointerenter', () => setActive(index));
+        option.addEventListener('click', () => run(command));
+        list.append(option);
+      });
+    };
+
+    const setActive = (index: number) => {
+      active = index;
+      const options = list.querySelectorAll<HTMLElement>('.palette__item');
+      options.forEach((option) => {
+        const isSelected = Number(option.dataset.index) === active;
+        option.classList.toggle('is-active', isSelected);
+        option.setAttribute('aria-selected', String(isSelected));
+        if (isSelected) {
+          input.setAttribute('aria-activedescendant', option.id);
+          option.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    };
+
+    const close = () => {
+      if (root.hidden) return;
+      root.hidden = true;
+      document.body.classList.remove('palette-open');
+      input.value = '';
+      lastFocused?.focus();
+    };
+
+    const open = () => {
+      if (!root.hidden) return;
+      lastFocused = document.activeElement as HTMLElement | null;
+      root.hidden = false;
+      document.body.classList.add('palette-open');
+      active = 0;
+      render();
+      // Focus after layout so the panel transition does not swallow the caret.
+      window.requestAnimationFrame(() => input.focus());
+    };
+
+    const run = (command: Command) => {
+      if (command.run === 'theme') {
+        const current = document.documentElement.dataset.theme;
+        const next = current === 'light' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {
+          // Storage can be blocked; the toggle still applies for this page view.
+        }
+      } else if (command.run.startsWith('scroll:')) {
+        const target = document.getElementById(command.run.slice(7));
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (command.run.startsWith('link:')) {
+        window.open(command.run.slice(5), '_blank', 'noopener,noreferrer');
+      } else if (command.run === 'copy' && command.value) {
+        void navigator.clipboard?.writeText(command.value);
+      }
+
+      close();
+    };
+
+    input.addEventListener('input', () => {
+      active = 0;
+      render();
+    });
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (matches.length) setActive((active + 1) % matches.length);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (matches.length) setActive((active - 1 + matches.length) % matches.length);
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        const command = matches[active];
+        if (command) run(command);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+      }
+    });
+
+    root.addEventListener('click', (event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('[data-palette-close]')) close();
+    });
+
+    // Keep focus inside the dialog while it is open.
+    panel?.addEventListener('keydown', (event) => {
+      const key = event as KeyboardEvent;
+      if (key.key !== 'Tab') return;
+      const focusable = panel.querySelectorAll<HTMLElement>('input, .palette__item, [tabindex]:not([tabindex="-1"])');
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (key.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!key.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      const target = event.target;
+      const typing = target instanceof Element
+        ? target.matches('input, textarea, [contenteditable="true"]')
+        : false;
+      if ((event.key === 'k' || event.key === 'K') && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        root.hidden ? open() : close();
+      } else if (event.key === '/' && !typing && root.hidden) {
+        event.preventDefault();
+        open();
+      } else if (event.key === 'Escape' && !root.hidden) {
+        close();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('[data-command-open]')) open();
+    });
+  }
+</script>
+
+<script
+  define:vars={{ commands: JSON.stringify(commands) }}
+  is:inline
+>
+  document.getElementById('command-palette')?.setAttribute('data-commands', commands);
+</script>

@@ -15,7 +15,19 @@ Build and type-check:
 
 ## Profile configuration
 
-Edit apps/web/src/config/profile.ts to update the profile text, company, school, roles, skills, social profile URLs and Flex Software invite. The Discord user ID is configured there.
+Edit apps/web/src/config/profile.ts to update the profile text, company, school, roles, social profile URLs and Flex Software invite. The Discord user ID is configured there.
+
+The stack is defined as `skillGroups`: each group has a label, a short note and a list of items with a `weight` (0-100). Weight only drives visual emphasis — the font weight of the name and how many meter cells are filled — it is not a claim of mastery.
+
+## Navigation and command palette
+
+A fixed top bar links to the Profile, Skills and Projects sections and highlights the section currently in view. The scroll progress bar sits above it.
+
+Press <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd> (or `/`) to open the command palette. It filters across section jumps, theme toggle, copy actions (Discord handle, Flex Software invite) and social links. Arrow keys navigate, Enter runs, Escape closes.
+
+## Skills
+
+The Skills section renders `profile.skillGroups` in three columns with a per-item meter, plus a scrolling ticker of the whole stack. Groups reveal on scroll; the animation is skipped when the operating system prefers reduced motion.
 
 ## Discord profile and live presence
 
@@ -31,7 +43,11 @@ The official Flex Software Discord invite is configured as companyDiscordInvite 
 
 ## GitHub project cards
 
-The Projects section reads public repositories from the GitHub API for babaflex31. It filters forks, archived repositories, empty repositories and this portfolio repository, then caches the result for the current browser session.
+The Projects section reads public repositories and the profile summary from the GitHub API for babaflex31. It filters forks, archived repositories, empty repositories and this portfolio repository, renders the six most recently updated ones with a relative update date, and shows public repository / star / follower counts. The result is cached for the current browser session.
+
+## Search engine metadata
+
+`apps/web/public/robots.txt` and `apps/web/public/sitemap.xml` describe the site to crawlers, and `apps/web/src/layouts/Base.astro` emits a schema.org `Person` JSON-LD block with the canonical URL and same-as profile links.
 
 ## Background media
 
