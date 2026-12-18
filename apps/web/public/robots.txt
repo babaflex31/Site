@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://babaflex31.github.io/Site/sitemap.xml
+Sitemap: https://babaflex-site.vercel.app/sitemap.xml
