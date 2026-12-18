@@ -12,7 +12,8 @@
     },
     "dependencies": {
         "astro": "^4.16.18",
-        "shared-types": "workspace:*"
+        "shared-types": "workspace:*",
+        "simple-icons": "16.41.0"
     },
     "devDependencies": {
         "@astrojs/check": "^0.9.4",

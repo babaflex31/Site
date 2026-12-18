@@ -1,5 +1,5 @@
 import { handleTrack } from './handlers/track';
-import { handleStats } from './handlers/stats';
+import { handleCount, handleStats } from './handlers/stats';
 import { checkRateLimit } from './utils/rateLimit';
 import { isBot } from './utils/botDetect';
 
@@ -9,7 +9,8 @@ export interface Env {
 }
 
 function corsHeaders(origin: string, allowed: string): HeadersInit {
-    if (origin !== allowed) return {};
+    const allowedOrigins = allowed.split(',').map((value) => value.trim()).filter(Boolean);
+    if (!allowedOrigins.includes(origin)) return {};
     return {
         'Access-Control-Allow-Origin': allowed,
         'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
@@ -75,6 +76,12 @@ export default {
         // GET /api/stats — admin stats endpoint (protect with CF Access in prod)
         if (url.pathname === '/api/stats' && request.method === 'GET') {
             const response = await handleStats(env.KV);
+            return withCors(response, origin, env.ALLOWED_ORIGIN);
+        }
+
+        // GET /api/count — public lifetime pageview total for the site footer
+        if (url.pathname === '/api/count' && request.method === 'GET') {
+            const response = await handleCount(env.KV);
             return withCors(response, origin, env.ALLOWED_ORIGIN);
         }
 

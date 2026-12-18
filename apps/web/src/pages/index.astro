@@ -8,6 +8,7 @@ import GitHubProjects from '../islands/GitHubProjects.astro';
 import Skills from '../islands/Skills.astro';
 import TopBar from '../islands/TopBar.astro';
 import CommandPalette from '../islands/CommandPalette.astro';
+import Analytics from '../islands/Analytics.astro';
 import { profile } from '../config/profile';
 ---
 
@@ -16,7 +17,6 @@ import { profile } from '../config/profile';
   description="Bulut (Babaflex) — Flex Software owner, full-stack developer, Unity game developer, reverse engineer and 3D artist."
 >
   <VideoBackground />
-  <div class="page-shade" aria-hidden="true"></div>
   <TopBar />
   <AudioControl />
   <CommandPalette />
@@ -29,7 +29,7 @@ import { profile } from '../config/profile';
         data-profile-url={import.meta.env.BASE_URL + 'discord-profile.json'}
       >
         <img id="discord-banner-image" class="cover-image" alt="" aria-hidden="true" hidden />
-        <span class="cover-tag">STAL <span>·</span> FLEX SOFTWARE</span>
+        <span class="cover-tag">Flex Software</span>
       </div>
 
       <div class="profile-body">
@@ -50,7 +50,6 @@ import { profile } from '../config/profile';
           <div class="identity-main">
             <div class="name-row">
               <h1 id="profile-name">{profile.name}</h1>
-              <span class="verified-mark" title="Personal profile">✳</span>
             </div>
             <p class="handle">@{profile.discordHandle} <span>·</span> {profile.realName}</p>
           </div>
@@ -61,20 +60,33 @@ import { profile } from '../config/profile';
             data-copy={profile.discordHandle}
             data-copy-label="Kopyalandı"
             aria-label="Discord kullanıcı adını kopyala"
+            data-tr-aria-label="Discord kullanıcı adını kopyala"
+            data-en-aria-label="Copy Discord username"
           >
-            <span class="copy-chip__text">Kullanıcıyı kopyala</span>
+            <span class="copy-chip__text" data-tr="Kullanıcıyı kopyala" data-en="Copy username">Kullanıcıyı kopyala</span>
           </button>
         </div>
 
-        <p class="bio" data-reveal>{profile.bio}</p>
+        <p class="bio" data-tr={profile.bio} data-en={profile.bioEn}>{profile.bio}</p>
 
-        <div class="badges" aria-label="Uzmanlık alanları" data-reveal>
+        <div class="badges" aria-label="Uzmanlık alanları" data-tr-aria-label="Uzmanlık alanları" data-en-aria-label="Areas of expertise">
           {profile.roles.map((role) => <span class="badge">{role}</span>)}
         </div>
 
-        <div class="details" data-reveal>
-          <span><b class="detail-dot detail-dot--red"></b>{profile.company} <i>Owner</i></span>
-          <span><b class="detail-dot"></b>{profile.school}</span>
+        <Analytics />
+
+        <div class="project-proof" aria-label="Öne çıkan projeler">
+          <span class="project-proof__rule" aria-hidden="true"></span>
+          <a href="https://github.com/babaflex31/Mogger" target="_blank" rel="noopener noreferrer">
+            <strong>Mogger</strong><span data-tr="Gerçek zamanlı çok oyunculu web uygulaması · React, Express, Socket.IO" data-en="Real-time multiplayer web app · React, Express, Socket.IO">Gerçek zamanlı çok oyunculu web uygulaması · React, Express, Socket.IO</span>
+          </a>
+          <a href="https://github.com/babaflex31/Hediye" target="_blank" rel="noopener noreferrer">
+            <strong>Hediye</strong><span data-tr="Tarayıcıda ses işleme ve 3D görseller · FFmpeg, Essentia, Three.js" data-en="Browser audio processing and 3D visuals · FFmpeg, Essentia, Three.js">Tarayıcıda ses işleme ve 3D görseller · FFmpeg, Essentia, Three.js</span>
+          </a>
+        </div>
+        <div class="details">
+          <span><b class="detail-dot detail-dot--red" aria-hidden="true"></b>{profile.company} <i data-tr="Sahibi" data-en="Owner">Sahibi</i></span>
+          <span><b class="detail-dot" aria-hidden="true"></b><span data-tr={profile.school} data-en="Suat Terimer Anatolian High School">{profile.school}</span></span>
         </div>
 
         <SocialLinks />
@@ -85,7 +97,8 @@ import { profile } from '../config/profile';
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Flex Software resmî Discord sunucusuna katıl"
-          data-reveal
+          data-tr-aria-label="Flex Software resmî Discord sunucusuna katıl"
+          data-en-aria-label="Join the official Flex Software Discord server"
         >
           <span class="flex-server-icon" aria-hidden="true">
             <img
@@ -98,9 +111,9 @@ import { profile } from '../config/profile';
           </span>
           <span class="flex-server-copy">
             <strong>Flex Software</strong>
-            <small>Resmî Discord sunucusu</small>
+            <small data-tr="Resmî Discord sunucusu" data-en="Official Discord server">Resmî Discord sunucusu</small>
           </span>
-          <span class="flex-server-join">Sunucuya katıl <span aria-hidden="true">↗</span></span>
+          <span class="flex-server-join"><span data-tr="Sunucuya katıl" data-en="Join server">Sunucuya katıl</span> <span aria-hidden="true">↗</span></span>
         </a>
 
         <DiscordPresence />
@@ -112,18 +125,18 @@ import { profile } from '../config/profile';
     <section class="projects" id="projeler" aria-labelledby="projects-title">
       <div class="section-heading">
         <div>
-          <span class="small-label">GITHUB</span>
-          <h2 id="projects-title">Projeler</h2>
+          <span class="small-label" data-tr="Açık kaynak" data-en="Open source">Açık kaynak</span>
+          <h2 id="projects-title" data-tr="Projeler" data-en="Projects">Projeler</h2>
         </div>
-        <a href="https://github.com/babaflex31?tab=repositories" target="_blank" rel="noopener noreferrer">Hepsini gör ↗</a>
+        <a href="https://github.com/babaflex31?tab=repositories" target="_blank" rel="noopener noreferrer" data-tr="Tüm depolar ↗" data-en="All repositories ↗">Tüm depolar ↗</a>
       </div>
       <GitHubProjects />
     </section>
 
     <footer class="footer">
       <span>© {new Date().getFullYear()} Bulut</span>
-      <span class="footer__hint">Bir şeyler üretmeye devam.</span>
-      <button class="footer__top" type="button" data-scroll-top>Yukarı ↑</button>
+      <span class="footer__hint" data-tr="Bir şeyler üretmeye devam." data-en="Still making things.">Bir şeyler üretmeye devam.</span>
+      <button class="footer__top" type="button" data-scroll-top data-tr="Yukarı ↑" data-en="Back to top ↑">Yukarı ↑</button>
     </footer>
   </main>
 </Base>

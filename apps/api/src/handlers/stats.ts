@@ -50,3 +50,13 @@ export async function handleStats(kv: KVNamespace): Promise<Response> {
         headers: { 'Content-Type': 'application/json' },
     });
 }
+
+export async function handleCount(kv: KVNamespace): Promise<Response> {
+    const totalVisitors = parseInt((await kv.get('analytics:visitors:all-time')) ?? '0', 10);
+    return new Response(JSON.stringify({ totalVisitors }), {
+        headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'no-store',
+        },
+    });
+}

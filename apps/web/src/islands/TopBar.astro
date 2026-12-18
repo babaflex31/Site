@@ -6,24 +6,24 @@ import { profile } from '../config/profile';
 
 <header class="topbar" id="topbar">
   <a class="topbar__brand" href="#profil">
-    <span class="topbar__mark" aria-hidden="true">B</span>
     <span class="topbar__name">{profile.name}</span>
   </a>
 
   <nav class="topbar__nav" aria-label="Bölümler">
-    {profile.nav.map((item) => (
-      <a class="topbar__link" href={'#' + item.id} data-nav-link={item.id}>{item.label}</a>
-    ))}
+    <a class="topbar__link" href="#profil" data-nav-link="profil"><span data-tr="Profil" data-en="Profile">Profil</span></a>
+    <a class="topbar__link" href="#yetenekler" data-nav-link="yetenekler"><span data-tr="Yetenekler" data-en="Skills">Yetenekler</span></a>
+    <a class="topbar__link" href="#projeler" data-nav-link="projeler"><span data-tr="Projeler" data-en="Projects">Projeler</span></a>
   </nav>
 
   <div class="topbar__actions">
+    <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch to English">EN</button>
     <button class="topbar__cmd" type="button" data-command-open aria-label="Komut paletini aç">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7" />
         <path d="m20 20-3.5-3.5" />
       </svg>
-      <span class="topbar__cmd-label">Ara</span>
-      <kbd class="topbar__kbd">⌘K</kbd>
+      <span class="topbar__cmd-label" data-tr="Ara" data-en="Search">Ara</span>
+      <kbd class="topbar__kbd">Ctrl / ⌘ K</kbd>
     </button>
 
     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Temayı değiştir" title="Temayı değiştir">
@@ -39,9 +39,14 @@ import { profile } from '../config/profile';
 </header>
 
 <script>
+  declare global { interface Window { applySiteLanguage?: (language: string) => void; } }
   const button = document.getElementById('theme-toggle');
   const bar = document.getElementById('scroll-progress');
   const topbar = document.getElementById('topbar');
+  document.getElementById('language-toggle')?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.language === 'en' ? 'tr' : 'en';
+    window.applySiteLanguage?.(next);
+  });
 
   button?.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
@@ -116,21 +121,4 @@ import { profile } from '../config/profile';
     sections.forEach((section) => observer.observe(section));
   }
 
-  // Reveal-on-scroll for content blocks.
-  const revealTargets = document.querySelectorAll<HTMLElement>('[data-reveal]');
-  if (reduceMotion.matches || !('IntersectionObserver' in window)) {
-    revealTargets.forEach((element) => element.classList.add('is-revealed'));
-  } else {
-    const revealObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-revealed');
-          observer.unobserve(entry.target);
-        });
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.12 }
-    );
-    revealTargets.forEach((element) => revealObserver.observe(element));
-  }
 </script>

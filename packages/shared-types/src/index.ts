@@ -10,6 +10,8 @@ export interface TrackPayload {
     ts: number;
     /** IANA timezone string */
     tz?: string;
+    /** Random first-party browser ID used to count unique visitors */
+    visitorId?: string;
 }
 
 // ─── Stats Response ──────────────────────────────────────────

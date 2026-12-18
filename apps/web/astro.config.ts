@@ -1,9 +1,12 @@
 import { defineConfig } from 'astro/config';
 
+const runtime = globalThis as typeof globalThis & { process?: { env?: Record<string, string | undefined> } };
+const githubPages = runtime.process?.env?.DEPLOY_TARGET === 'github-pages';
+
 export default defineConfig({
     // GitHub Pages configuration
     site: 'https://babaflex31.github.io',
-    base: '/Site/',
+    base: githubPages ? '/Site/' : '/',
 
     // SSG output — zero runtime server
     output: 'static',

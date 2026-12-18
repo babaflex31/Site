@@ -13,6 +13,9 @@ const {
 
 const pageUrl = 'https://babaflex31.github.io/Site/';
 const previewImage = new URL('og-card.svg', pageUrl).href;
+const analyticsOrigin = import.meta.env.PUBLIC_ANALYTICS_ENDPOINT
+  ? new URL(import.meta.env.PUBLIC_ANALYTICS_ENDPOINT).origin
+  : '';
 
 const personSchema = JSON.stringify({
   '@context': 'https://schema.org',
@@ -45,7 +48,7 @@ const personSchema = JSON.stringify({
     <meta name="robots" content="index, follow" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://api.lanyard.rest https://cdn.discordapp.com https://i.scdn.co; media-src 'self'; connect-src 'self' https://api.github.com https://api.lanyard.rest wss://api.lanyard.rest"
+      content={`default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://api.lanyard.rest https://cdn.discordapp.com https://i.scdn.co; media-src 'self'; connect-src 'self' https://api.github.com https://api.lanyard.rest wss://api.lanyard.rest ${analyticsOrigin}`}
     />
     <link rel="canonical" href={pageUrl} />
     <meta property="og:type" content="website" />
@@ -78,9 +81,28 @@ const personSchema = JSON.stringify({
       try {
         document.documentElement.dataset.theme =
           localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.language =
+          localStorage.getItem('language') === 'en' ? 'en' : 'tr';
       } catch {
         document.documentElement.dataset.theme = 'dark';
+        document.documentElement.dataset.language = 'tr';
       }
+      const applyLanguage = (language) => {
+        document.documentElement.dataset.language = language;
+        document.documentElement.lang = language;
+        document.querySelectorAll('[data-tr][data-en]').forEach((element) => {
+          element.textContent = element.dataset[language];
+        });
+        document.querySelectorAll('[data-tr-aria-label][data-en-aria-label]').forEach((element) => {
+          element.setAttribute('aria-label', element.dataset[language + 'AriaLabel']);
+        });
+        const toggle = document.getElementById('language-toggle');
+        if (toggle) { toggle.textContent = language === 'tr' ? 'EN' : 'TR'; toggle.setAttribute('aria-label', language === 'tr' ? 'Switch to English' : 'Türkçeye geç'); }
+        try { localStorage.setItem('language', language); } catch {}
+        window.dispatchEvent(new CustomEvent('site:language', { detail: language }));
+      };
+      window.applySiteLanguage = applyLanguage;
+      document.addEventListener('DOMContentLoaded', () => applyLanguage(document.documentElement.dataset.language || 'tr'));
       // Gates reveal-on-scroll styles so content is never hidden without JS.
       document.documentElement.classList.add('js');
     </script>

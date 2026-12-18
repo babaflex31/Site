@@ -2,22 +2,13 @@
 ---
 
 <div class="project-stats" id="github-stats" aria-live="polite">
-  <span class="project-stat"><b>—</b><small>Halka açık depo</small></span>
-  <span class="project-stat"><b>—</b><small>Toplam yıldız</small></span>
-  <span class="project-stat"><b>—</b><small>Takipçi</small></span>
+  <span class="project-stat"><b>—</b><small data-tr="Halka açık depo" data-en="Public repositories">Halka açık depo</small></span>
+  <span class="project-stat"><b>—</b><small data-tr="İlk 50 depodaki yıldızlar" data-en="Stars across latest 50 repos">İlk 50 depodaki yıldızlar</small></span>
+  <span class="project-stat"><b>—</b><small data-tr="Takipçi" data-en="Followers">Takipçi</small></span>
 </div>
 
 <div class="project-grid" id="github-project-grid" aria-live="polite">
-  <div class="project-loading">
-    <span class="loading-line"></span>
-    <span class="loading-line loading-line--short"></span>
-    <span class="loading-caption">Halka açık depolar çekiliyor…</span>
-  </div>
-  <div class="project-loading">
-    <span class="loading-line"></span>
-    <span class="loading-line loading-line--short"></span>
-    <span class="loading-caption">GitHub ile senkronize ediliyor…</span>
-  </div>
+  <p class="project-loading" role="status" data-tr="GitHub depoları yükleniyor…" data-en="Loading GitHub repositories…">GitHub depoları yükleniyor…</p>
 </div>
 
 <script>
@@ -53,14 +44,17 @@
     return element;
   };
 
+  let currentRepos: PublicRepo[] = [];
+  let currentUser: GitHubUser | null = null;
+  const english = () => document.documentElement.dataset.language === 'en';
   const formatRelativeDate = (iso: string) => {
     const time = Date.parse(iso);
     if (Number.isNaN(time)) return '';
     const days = Math.floor((Date.now() - time) / 86400000);
-    if (days < 1) return 'bugün';
-    if (days < 30) return days + ' gün önce';
-    if (days < 365) return Math.floor(days / 30) + ' ay önce';
-    return Math.floor(days / 365) + ' yıl önce';
+    if (days < 1) return english() ? 'today' : 'bugün';
+    if (days < 30) return days + (english() ? ' days ago' : ' gün önce');
+    if (days < 365) return Math.floor(days / 30) + (english() ? ' months ago' : ' ay önce');
+    return Math.floor(days / 365) + (english() ? ' years ago' : ' yıl önce');
   };
 
   const setStat = (index: number, value: string) => {
@@ -89,8 +83,8 @@
       .slice(0, 6);
 
     if (!selected.length) {
-      const empty = createElement('p', 'project-empty', 'Şu anda gösterilecek halka açık proje yok.');
-      const link = createElement('a', 'project-empty__link', 'Depoları incele ↗') as HTMLAnchorElement;
+      const empty = createElement('p', 'project-empty', english() ? 'No public projects to show right now.' : 'Şu anda gösterilecek halka açık proje yok.');
+      const link = createElement('a', 'project-empty__link', english() ? 'Browse repositories ↗' : 'Depoları incele ↗') as HTMLAnchorElement;
       link.href = profileUrl;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
@@ -106,16 +100,14 @@
 
       const top = createElement('div', 'project-card__top');
       top.append(
-        createElement('span', 'project-card__type', 'HALKA AÇIK DEPO'),
+        createElement('span', 'project-card__type', english() ? 'Public repository' : 'Halka açık depo'),
         createElement('span', 'project-card__arrow', '↗')
       );
 
       const title = createElement('h3', 'project-card__title', repo.name);
-      const description = createElement(
-        'p',
-        'project-card__description',
-        repo.description || 'Kaynak kodu GitHub üzerinde incele.'
-      );
+      const description = repo.description
+        ? createElement('p', 'project-card__description', repo.description)
+        : null;
 
       const footer = createElement('div', 'project-card__footer');
       if (repo.language) footer.append(createElement('span', 'project-language', repo.language));
@@ -123,9 +115,11 @@
       const updated = formatRelativeDate(repo.updated_at);
       if (updated) footer.append(createElement('span', 'project-updated', updated));
 
-      footer.append(createElement('span', 'project-stars', '★ ' + repo.stargazers_count));
+      footer.append(createElement('span', 'project-stars', (english() ? 'Stars ' : 'Yıldız ') + repo.stargazers_count));
 
-      card.append(top, title, description, footer);
+      card.append(top, title);
+      if (description) card.append(description);
+      card.append(footer);
       grid.append(card);
     }
   };
@@ -133,8 +127,8 @@
   const renderFailure = () => {
     if (!grid) return;
     grid.replaceChildren();
-    const message = createElement('p', 'project-empty', 'Projeler şu anda getirilemiyor.');
-    const link = createElement('a', 'project-empty__link', 'GitHub profilini aç ↗') as HTMLAnchorElement;
+    const message = createElement('p', 'project-empty', english() ? 'Projects could not be loaded right now.' : 'Projeler şu anda getirilemiyor.');
+    const link = createElement('a', 'project-empty__link', english() ? 'Open GitHub profile ↗' : 'GitHub profilini aç ↗') as HTMLAnchorElement;
     link.href = profileUrl;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
@@ -153,8 +147,9 @@
           user: GitHubUser | null;
         };
         if (Date.now() - parsed.savedAt < cacheTtl && Array.isArray(parsed.repos)) {
-          renderRepos(parsed.repos);
-          if (parsed.user) renderStats(parsed.user, parsed.repos);
+          currentRepos = parsed.repos; currentUser = parsed.user;
+          renderRepos(currentRepos);
+          if (currentUser) renderStats(currentUser, currentRepos);
           return;
         }
       }
@@ -176,7 +171,8 @@
 
       const user = userResponse.ok ? ((await userResponse.json()) as GitHubUser) : null;
 
-      renderRepos(repos);
+      currentRepos = repos; currentUser = user;
+      renderRepos(currentRepos);
       if (user) renderStats(user, repos);
 
       try {
@@ -190,4 +186,5 @@
   };
 
   void loadRepos();
+  window.addEventListener('site:language', () => { if (currentRepos.length) renderRepos(currentRepos); });
 </script>

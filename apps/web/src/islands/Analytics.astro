@@ -1,44 +1,61 @@
 ---
-/**
- * Analytics Island — sends pageview on load, provides click tracking utility.
- * Uses Beacon API (non-blocking, survives tab close).
- * client:idle → loads after page is interactive (doesn't block LCP/TBT).
- */
+const endpoint = import.meta.env.PUBLIC_ANALYTICS_ENDPOINT?.replace(/\/$/, '') ?? '';
 ---
 
+<div class="visitor-count" data-endpoint={endpoint} role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+  <span class="visitor-count__copy"><small data-tr="Toplam ziyaretçi" data-en="Total visitors">Toplam ziyaretçi</small><strong class="visitor-count__number" id="visitor-count">—</strong></span>
+</div>
+
 <script>
-  const ANALYTICS_ENDPOINT = 'https://api.senin-domain.com/api/track';
+  const counter = document.querySelector<HTMLElement>('.visitor-count');
+  const number = document.getElementById('visitor-count');
+  const endpoint = counter?.dataset.endpoint;
 
-  interface TrackPayload {
-    type: 'pageview' | 'click';
-    target?: string;
-    ref?: string;
-    ts: number;
-    tz?: string;
+  function getVisitorId(): string | undefined {
+    try {
+      const key = 'babaflex-visitor-id';
+      let id = localStorage.getItem(key);
+      if (!id) {
+        id = crypto.randomUUID();
+        localStorage.setItem(key, id);
+      }
+      return id;
+    } catch {
+      return undefined;
+    }
   }
 
-  function sendBeacon(payload: TrackPayload): void {
-    const blob = new Blob([JSON.stringify(payload)], {
-      type: 'application/json',
-    });
-    navigator.sendBeacon(ANALYTICS_ENDPOINT, blob);
+  if (counter && number && endpoint) {
+    const countVisits = async () => {
+      try {
+        const sessionKey = 'babaflex-pageview-counted';
+        if (!sessionStorage.getItem(sessionKey)) {
+          const tracked = await fetch(endpoint + '/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'pageview', ts: Date.now(), visitorId: getVisitorId() }),
+            keepalive: true,
+          });
+          if (tracked.ok || tracked.status === 204) sessionStorage.setItem(sessionKey, '1');
+        }
+
+        const response = await fetch(endpoint + '/api/count', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Visitor count unavailable');
+        const data = await response.json() as { totalVisitors?: number };
+        if (typeof data.totalVisitors !== 'number' || !Number.isFinite(data.totalVisitors)) {
+          throw new Error('Invalid visitor count');
+        }
+        const language = document.documentElement.dataset.language || 'tr';
+        number.textContent = new Intl.NumberFormat(language === 'tr' ? 'tr-TR' : 'en-US').format(data.totalVisitors);
+      } catch {
+        counter.dataset.state = 'unavailable';
+      }
+    };
+
+    void countVisits();
   }
-
-  // ── Track pageview on load ────────────────────────────────
-  sendBeacon({
-    type: 'pageview',
-    ref: document.referrer?.slice(0, 200) || undefined,
-    ts: Date.now(),
-    tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-  });
-
-  // ── Expose click tracker for social links ─────────────────
-  // Social cards dispatch a custom event; we listen here.
-  document.addEventListener('analytics:click', ((e: CustomEvent<string>) => {
-    sendBeacon({
-      type: 'click',
-      target: e.detail,
-      ts: Date.now(),
-    });
-  }) as EventListener);
 </script>

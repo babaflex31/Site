@@ -1,20 +1,47 @@
 ---
 import { profile } from '../config/profile';
+import {
+  siDiscord,
+  siGithub,
+  siKick,
+  siSoundcloud,
+  siSpotify,
+  siSteam,
+  siX,
+  siYoutube,
+} from 'simple-icons';
+
+const socialIcons = {
+  github: siGithub,
+  discord: siDiscord,
+  kick: siKick,
+  x: siX,
+  youtube: siYoutube,
+  steam: siSteam,
+  spotify: siSpotify,
+  soundcloud: siSoundcloud,
+};
+const socials = profile.socials.map((link) => ({
+  ...link,
+  icon: socialIcons[link.id as keyof typeof socialIcons],
+}));
 ---
 
 <nav class="social-grid" aria-label="Sosyal bağlantılar">
-  {profile.socials.map((link) => (
+  {socials.map((link) => (
     <a
       class="social-link"
       href={link.href}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={link.label + ' profilini yeni sekmede aç'}
-      style={'--social-accent: ' + link.accent}
     >
-      <span class="social-link__mark" aria-hidden="true">{link.short}</span>
+      {link.icon && (
+        <svg class="social-link__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d={link.icon.path} />
+        </svg>
+      )}
       <span class="social-link__text">{link.label}</span>
-      <span class="social-link__arrow" aria-hidden="true">↗</span>
     </a>
   ))}
 </nav>

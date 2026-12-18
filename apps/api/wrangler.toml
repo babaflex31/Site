@@ -3,7 +3,7 @@ main = "src/index.ts"
 compatibility_date = "2024-12-01"
 
 [vars]
-ALLOWED_ORIGIN = "https://senin-domain.com"
+ALLOWED_ORIGIN = "https://babaflex31.github.io,http://localhost:4321,http://127.0.0.1:4321"
 
 [[kv_namespaces]]
 binding = "KV"

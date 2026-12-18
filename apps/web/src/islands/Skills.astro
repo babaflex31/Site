@@ -7,33 +7,24 @@ const totalItems = profile.skillGroups.reduce((sum, group) => sum + group.items.
 <section class="skills" id="yetenekler" aria-labelledby="skills-title">
   <div class="section-heading">
     <div>
-      <span class="small-label">STACK</span>
-      <h2 id="skills-title">Yetenekler</h2>
+      <span class="small-label" data-tr="Teknoloji alanları" data-en="Tools I work with">Teknoloji alanları</span>
+          <h2 id="skills-title" data-tr="Yetenekler" data-en="Skills">Yetenekler</h2>
     </div>
-    <span class="section-meta">{totalItems} teknoloji · {profile.skillGroups.length} alan</span>
+    <span class="section-meta"><span>{totalItems}</span> <span data-tr="teknoloji ·" data-en="tools ·">teknoloji ·</span> <span>{profile.skillGroups.length}</span> <span data-tr="alan" data-en="areas">alan</span></span>
   </div>
 
   <div class="skill-groups">
     {profile.skillGroups.map((group) => (
-      <div class="skill-group" data-reveal>
+      <div class="skill-group">
         <header class="skill-group__head">
-          <h3>{group.label}</h3>
-          <p>{group.note}</p>
+            <h3 data-tr={group.label} data-en={group.labelEn}>{group.label}</h3>
+            <p data-tr={group.note} data-en={group.noteEn}>{group.note}</p>
         </header>
 
         <ul class="skill-list">
           {group.items.map((item) => (
-            <li class="skill" style={`--weight: ${item.weight}`}>
+            <li class="skill">
               <span class="skill__name">{item.name}</span>
-              <span class="skill__meter" aria-hidden="true">
-                {Array.from({ length: 10 }, (_, index) => (
-                  <i
-                    class:list={['skill__cell', { 'is-on': index < Math.round(item.weight / 10) }]}
-                    style={`--i: ${index}`}
-                  />
-                ))}
-              </span>
-              <span class="visually-hidden">{item.weight} / 100</span>
             </li>
           ))}
         </ul>
@@ -41,15 +32,4 @@ const totalItems = profile.skillGroups.reduce((sum, group) => sum + group.items.
     ))}
   </div>
 
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker__track">
-      {[0, 1].map(() => (
-        <span class="ticker__seq">
-          {profile.skillGroups.flatMap((group) => group.items).map((item) => (
-            <span class="ticker__item">{item.name}</span>
-          ))}
-        </span>
-      ))}
-    </div>
-  </div>
 </section>

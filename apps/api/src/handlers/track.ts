@@ -32,6 +32,7 @@ function validatePayload(body: unknown): body is TrackPayload {
     if (b.target !== undefined && typeof b.target !== 'string') return false;
     if (b.ref !== undefined && typeof b.ref !== 'string') return false;
     if (b.tz !== undefined && typeof b.tz !== 'string') return false;
+    if (b.visitorId !== undefined && (typeof b.visitorId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(b.visitorId))) return false;
 
     return true;
 }
@@ -73,6 +74,20 @@ export async function handleTrack(
         await kv.put(pvKey, String(currentPv + 1), {
             expirationTtl: 86400 * 90, // keep 90 days
         });
+
+        const lifetimeKey = 'analytics:pageviews:all-time';
+        const lifetime = parseInt((await kv.get(lifetimeKey)) ?? '0', 10);
+        await kv.put(lifetimeKey, String(lifetime + 1));
+
+        if (body.visitorId) {
+            const visitorKey = `analytics:visitor:${body.visitorId.toLowerCase()}`;
+            if (!(await kv.get(visitorKey))) {
+                await kv.put(visitorKey, '1');
+                const visitorCountKey = 'analytics:visitors:all-time';
+                const visitorCount = parseInt((await kv.get(visitorCountKey)) ?? '0', 10);
+                await kv.put(visitorCountKey, String(visitorCount + 1));
+            }
+        }
 
         // Track unique visitor (IP hash with daily-rotating salt)
         const ipHash = await hashIP(ip, kv);

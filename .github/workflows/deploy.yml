@@ -39,6 +39,9 @@ jobs:
         run: pnpm --filter shared-types build
 
       - name: Build Web
+        env:
+          DEPLOY_TARGET: github-pages
+          PUBLIC_ANALYTICS_ENDPOINT: ${{ vars.PUBLIC_ANALYTICS_ENDPOINT }}
         run: pnpm --filter web build
 
       - name: Upload artifact

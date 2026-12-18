@@ -17,7 +17,7 @@ Build and type-check:
 
 Edit apps/web/src/config/profile.ts to update the profile text, company, school, roles, social profile URLs and Flex Software invite. The Discord user ID is configured there.
 
-The stack is defined as `skillGroups`: each group has a label, a short note and a list of items with a `weight` (0-100). Weight only drives visual emphasis — the font weight of the name and how many meter cells are filled — it is not a claim of mastery.
+The stack is defined as `skillGroups`: each group has a label, a short note and a list of technologies. The list does not assign numeric proficiency scores.
 
 ## Navigation and command palette
 
@@ -51,4 +51,8 @@ The Projects section reads public repositories and the profile summary from the 
 
 ## Background media
 
-The background video is loaded from apps/web/public/bg.mp4. It starts muted; visitors must explicitly enable audio. The page respects the operating system's reduced-motion preference.
+The background edit is loaded from apps/web/public/bg.mp4. It starts muted; visitors can enable audio from the control at the lower left. The page respects the operating system's reduced-motion preference.
+
+## Visitor counter
+
+The footer counter reads lifetime unique browser visitors from the Cloudflare Worker API. It uses a random ID in local storage; clearing browser storage or visiting from another browser counts as a new visitor. Create a KV namespace for the `KV` binding in `apps/api/wrangler.toml`, set its namespace ID, then deploy with `pnpm --filter api deploy`. Add the deployed Worker URL as the GitHub Actions repository variable `PUBLIC_ANALYTICS_ENDPOINT` so the Pages build can contact it. The counter stays unavailable until that endpoint is configured.
